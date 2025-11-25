@@ -1,0 +1,81 @@
+networks:
+  project:
+    driver: bridge
+services:
+  nginx:
+    container_name: nginx
+    image: nginx:stable-alpine
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - project
+
+  backend:
+    container_name: server
+    build:
+      context: server
+    ports:
+      - "8080:8080"
+    networks:
+      - project
+    depends_on:
+      - db
+    environment:
+      DATABASE_HOST: postgres_db
+      DATABASE_PASSWORD: password
+      DATABASE_NAME: postgres
+      DATABASE_USER: postgres
+      DATABASE_PORT: 5432
+      MINIO_PUBLIC_KEY: admin
+      MINIO_PRIVATE_KEY: password
+      MINIO_BUCKET: document
+      MINIO_HOST: minio
+      MINIO_PORT: 9000
+      ORIGINS: http://localhost:3000|http://172.19.107.181
+      SENTRY_TOKEN: 7750185026:AAGTIHd0IvwG2xT5Evj9x4Nt7Tg1Ovht1SU
+      SENTRY_CHAT_ID: -1002126999839
+      FULLTEXTSEARCH_URL: http://fts:8080
+
+  db:
+    container_name: postgres_db
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: postgres
+    ports:
+      - "5432:5432"
+    networks:
+      - project
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+  minio:
+    container_name: minio
+    image: public.ecr.aws/bitnami/minio
+    ports:
+      - '9000:9000'
+      - '9001:9001'
+    networks:
+      - project
+    volumes:
+      - 'minio_data:/data'
+    environment:
+      - MINIO_ROOT_USER=admin
+      - MINIO_ROOT_PASSWORD=password
+      - MINIO_DEFAULT_BUCKETS=document
+  fts:
+    build:
+      context: GostStorageFTS
+    environment:
+      DB_CONNECTION_STRING: Port=5432; Host=postgres_db; Database=indexes; Username=postgres; Password=password;
+    networks:
+      - project
+volumes:
+  db-data:
+  minio_data:
+    driver: local
