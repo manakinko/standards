@@ -39,7 +39,7 @@ services:
       SENTRY_TOKEN: 7750185026:AAGTIHd0IvwG2xT5Evj9x4Nt7Tg1Ovht1SU
       SENTRY_CHAT_ID: -1002126999839
       FULLTEXTSEARCH_URL: http://fts:8080
-
+  
   db:
     container_name: postgres_db
     image: postgres:16
@@ -68,6 +68,7 @@ services:
       - MINIO_ROOT_USER=admin
       - MINIO_ROOT_PASSWORD=password
       - MINIO_DEFAULT_BUCKETS=document
+  
   fts:
     build:
       context: GostStorageFTS

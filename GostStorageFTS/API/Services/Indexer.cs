@@ -19,8 +19,8 @@ public class Indexer(DataContext context, IGostsService gostsService, ILogger lo
             .Append(request.Document.FullName + ' ')
             .Append(request.Document.CodeOks + ' ')
             .Append(request.Document.ActivityField + ' ')
-            .Append(request.Document.AcceptanceYear + ' ')
-            .Append(request.Document.CommissionYear + ' ')
+            .Append(request.Document.AcceptanceYear.ToString() + ' ')
+            .Append(request.Document.CommissionYear.ToString() + ' ')
             .Append(request.Document.Author + ' ')
             .Append(request.Document.AcceptedFirstTimeOrReplaced + ' ')
             .Append(request.Document.Content + ' ')
@@ -68,7 +68,8 @@ public class Indexer(DataContext context, IGostsService gostsService, ILogger lo
             await gostsService
                 .UpdateWordsIndexCount(dbGost.Id, dictionary.Sum(x => x.Value))
                 .ConfigureAwait(false);
-
+            
+            await context.SaveChangesAsync().ConfigureAwait(false);
             await transaction.CommitAsync().ConfigureAwait(false);
             return true;
         }

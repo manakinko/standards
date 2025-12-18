@@ -26,6 +26,10 @@ const GostsTable = ({ gosts, gostsParams }: GostsTableProps) => {
 			header: "Наименование",
 			accessor: (g: gostModel.GostViewInfo) => g.fullName,
 		},
+		{
+			header: "Уровень совпадения",
+			accessor: (g: gostModel.GostViewInfo) => g.relevanceMark
+		},
 		gostsParams?.SearchFilters &&
 		Object.entries(gostsParams.SearchFilters)
 			.filter(([key]) => key !== "Status")
