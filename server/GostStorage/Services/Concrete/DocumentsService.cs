@@ -22,7 +22,13 @@ public class DocumentsService(
     IMapper mapper,
     IConfiguration configuration)
     : IDocumentsService
-{
+{   
+    /// <summary>
+    /// Добавляет новый документ или обновляет существующий по обозначению.
+    /// </summary>
+    /// <param name="primaryField">Основные поля документа.</param>
+    /// <param name="status">Статус документа.</param>
+    /// <returns>Идентификатор документа.</returns>
     public async Task<long> AddDocumentAsync(PrimaryField primaryField, DocumentStatus status)
     {
         primaryField.Designation = TextFormattingHelper.FormatDesignation(primaryField.Designation);
@@ -66,7 +72,12 @@ public class DocumentsService(
 
         return docId;
     }
-
+    
+    /// <summary>
+    /// Удаляет документ по идентификатору, включая связанные поля и данные поиска.
+    /// </summary>
+    /// <param name="id">Идентификатор документа.</param>
+    /// <returns>Успешность операции.</returns>
     public async Task<bool> DeleteDocumentAsync(long id)
     {
         var doc = await documentsRepository.GetByIdAsync(id);
@@ -84,7 +95,13 @@ public class DocumentsService(
 
         return true;
     }
-
+    
+    /// <summary>
+    /// Изменяет статус документа и обновляет индекс поиска.
+    /// </summary>
+    /// <param name="id">Идентификатор документа.</param>
+    /// <param name="status">Новый статус.</param>
+    /// <returns>Результат операции в виде IActionResult.</returns>
     public async Task<IActionResult> ChangeStatusAsync(long id, DocumentStatus status)
     {
         await documentsRepository.UpdateStatusAsync(id, status);
@@ -92,7 +109,11 @@ public class DocumentsService(
 
         return new OkObjectResult("Status changed successfully.");
     }
-
+    /// <summary>
+    /// Получает полную информацию о документе по идентификатору, включая ссылки.
+    /// </summary>
+    /// <param name="id">Идентификатор документа.</param>
+    /// <returns>Объект FullDocument или null, если документ не найден.</returns>
     public async Task<FullDocument?> GetDocumentAsync(long id)
     {
         var doc = await documentsRepository.GetDocumentWithFields(id);
@@ -107,12 +128,20 @@ public class DocumentsService(
 
         return doc;
     }
-
+    /// <summary>
+    /// Получает документ по обозначению.
+    /// </summary>
+    /// <param name="designation">Обозначение документа.</param>
+    /// <returns>Объект Document или null, если документ не найден.</returns>
     public Task<Document?> GetDocumentByDesignationAsync(string  designation)
     {
         return  documentsRepository.GetByDesignationAsync(designation);
     }
-
+    /// <summary>
+    /// Возвращает список документов по параметрам поиска.
+    /// </summary>
+    /// <param name="parameters">Параметры поиска.</param>
+    /// <returns>Список документов.</returns>
     public async Task<List<FullDocument>> GetDocumentsAsync(SearchQuery? parameters)
     {
         if (!string.IsNullOrEmpty(parameters?.Text))
@@ -122,7 +151,11 @@ public class DocumentsService(
 
         return await documentsRepository.GetDocumentsWithFields(parameters);
     }
-
+    /// <summary>
+    /// Возвращает количество документов по параметрам поиска.
+    /// </summary>
+    /// <param name="parameters">Параметры поиска.</param>
+    /// <returns>Количество документов.</returns>
     public async Task<int> GetDocumentsCountAsync(SearchQuery? parameters)
     {
         if (parameters?.Text is not null)
@@ -133,7 +166,13 @@ public class DocumentsService(
         return await documentsRepository.GetCountOfDocumentsAsync(parameters);
     }
 
-    //todo: исправить хардкод бы
+    
+    /// <summary>
+    /// Загружает файл для документа и обновляет ссылку в основных полях.
+    /// </summary>
+    /// <param name="file">Файл для загрузки.</param>
+    /// <param name="docId">Идентификатор документа.</param>
+    /// <returns>Успешность операции.</returns>
     public async Task<bool> UploadFileForDocumentAsync(IFormFile file, long docId)
     {
         var filename = await filesRepository.UploadFileAsync(file, docId);
@@ -149,19 +188,29 @@ public class DocumentsService(
         await primaryFieldsRepository.UpdateAsync(primary);
         return true;
     }
-
+    /// <summary>
+    /// Выполняет поиск документов по запросу.
+    /// </summary>
+    /// <param name="query">Параметры поиска.</param>
+    /// <returns>Список документов в формате GeneralDocumentInfoModel.</returns>
     public async Task<List<GeneralDocumentInfoModel>> SearchAsync(SearchQuery query)
     {
         var result = await searchRepository.SearchAsync(query);
 
         return result.Select(mapper.Map<GeneralDocumentInfoModel>).ToList();
     }
-
+    /// <summary>
+    /// Возвращает количество документов по запросу.
+    /// </summary>
+    /// <param name="query">Параметры поиска.</param>
+    /// <returns>Количество документов.</returns>
     public Task<int> SearchCountAsync(SearchQuery query)
     {
         return searchRepository.CountAsync(query);
     }
-
+    /// <summary>
+    /// Индексирует все документы для поиска (валидные, отменённые, заменённые).
+    /// </summary>
     public async Task IndexAllDocumentsAsync()
     {
         var documents = await documentsRepository.GetDocumentsWithFields(
